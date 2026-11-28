@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\ProjectCatalog;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 it('jacobs mission software is always first', function () {
     $this->assertSame('jacobs-mission-software', ProjectCatalog::all()->first()['slug']);
@@ -16,6 +17,16 @@ it('jacobs mission software is always first', function () {
     ]);
     expect(ProjectCatalog::homepageTools()['slug'])->toBe('developer-tooling');
 });
+
+it('homepage tools requires a slug and does not cast other config values', function (mixed $slug) {
+    config(['site.home.tools' => $slug]);
+
+    expect(fn () => ProjectCatalog::homepageTools())->toThrow(NotFoundHttpException::class);
+})->with([
+    'missing' => [null],
+    'empty' => [''],
+    'list' => [['developer-tooling']],
+]);
 
 it('portfolio lists trajectory chapters and keeps supporting studies routable', function () {
     $listed = ProjectCatalog::listed()->pluck('slug')->all();
