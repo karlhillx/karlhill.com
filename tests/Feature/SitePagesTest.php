@@ -605,7 +605,7 @@ it('homepage hero prioritizes work and contact over hiring documents', function 
     $response->assertSee('Jacobs', escape: false);
     $response->assertDontSee('hero-subtitle', escape: false);
     $response->assertSee(config('site.hero.statement'), escape: false);
-    $response->assertSee(config('site.hero.lede'), escape: false);
+    $response->assertSee(e(config('site.hero.lede')), escape: false);
     $response->assertDontSee('hero-open', escape: false);
     $response->assertDontSee('This month', escape: false);
     $response->assertDontSee('Local checks that match CI', escape: false);

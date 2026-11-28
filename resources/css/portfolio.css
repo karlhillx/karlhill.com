@@ -621,6 +621,15 @@ main:has(> .portfolio-nav) section[id] {
     color: var(--accent);
 }
 
+/* The date does not shrink. Below 640px it would leave the title ~15rem wide. */
+@media (max-width: 639px) {
+    .portfolio-writing-link {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-micro);
+    }
+}
+
 .case-study-evidence {
     margin-block: var(--space-stack);
     padding: var(--space-card-pad);
@@ -674,10 +683,18 @@ main:has(> .portfolio-nav) section[id] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .portfolio-chapters__row {
+        grid-template-columns: 1fr 2fr auto;
+        align-items: center;
+    }
+}
+
+@media (min-width: 1024px) {
+    /* 20rem is the text column. At 768px that floor left role lines breaking every few words. */
     .portfolio-card--wide {
         grid-column: 1 / -1;
         display: grid;
-        grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 0.82fr);
+        grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 0.82fr);
         align-items: start;
     }
 
@@ -721,13 +738,6 @@ main:has(> .portfolio-nav) section[id] {
         height: 100%;
     }
 
-    .portfolio-chapters__row {
-        grid-template-columns: 1fr 2fr auto;
-        align-items: center;
-    }
-}
-
-@media (min-width: 1024px) {
     .portfolio-delivery__pillars {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0;

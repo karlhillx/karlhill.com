@@ -260,7 +260,7 @@ it('homepage hero is a tight first viewport', function () {
     $response->assertStatus(200);
     $response->assertSee('<h1 id="hero-title" class="opening__statement">'.e(config('site.hero.statement')).'</h1>', escape: false);
     $response->assertDontSee('hero-subtitle', escape: false);
-    $response->assertSee(config('site.hero.lede'), escape: false);
+    $response->assertSee(e(config('site.hero.lede')), escape: false);
     $response->assertDontSee('hero-open', escape: false);
     $response->assertSee('opening__photo', escape: false);
     $response->assertDontSee('Platforms · Delivery · Engineering Leadership', escape: false);
