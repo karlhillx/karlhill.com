@@ -63,18 +63,25 @@ final class ProjectCatalog
 
     /**
      * One tools case study. The config value is a slug, unlike the story lists.
+     * A missing or unusable slug leaves the homepage tools list in place.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed>|null
      */
-    public static function homepageTools(): array
+    public static function homepageTools(): ?array
     {
         $slug = config('site.home.tools');
 
         if (! is_string($slug) || $slug === '') {
-            abort(404);
+            return null;
         }
 
-        return self::findOrFail($slug);
+        $project = self::find($slug);
+
+        if ($project === null || ! self::hasCaseStudy($project)) {
+            return null;
+        }
+
+        return $project;
     }
 
     /**

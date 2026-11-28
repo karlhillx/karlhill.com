@@ -1,24 +1,21 @@
 # Production deploy.
 #
-# Automatic path: a successful CI run on a push to main/master. CI now includes
-# build, Pest, Pint, bundle budget, a11y, and Playwright. This workflow only
-# starts when that CI run's event is `push` and its conclusion is success. It
-# deploys the same commit (workflow_run.head_sha).
+# A push to main or master starts this workflow immediately. It does not wait
+# for the CI suite. Pull-request CI does not deploy and has no production secrets.
 #
-# Pull-request CI does not deploy. It has no access to production secrets.
+# The remote script reuses vendor and node_modules when the lockfiles are unchanged,
+# and skips image generation when those inputs are unchanged. A lockfile change
+# still installs before the site reopens.
 #
-# Manual path: workflow_dispatch of this workflow. It does not re-run tests.
-# Dispatch CI first for the same SHA if you need equivalent validation.
+# Manual path: workflow_dispatch. It does not re-run tests.
 # YAML cannot require GitHub branch protection or environment reviewers;
 # those remain repository settings.
 name: Deploy
 
 on:
-  workflow_dispatch:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main, master]
+  workflow_dispatch:
 
 env:
   CONTAINER_APP_PATH: /var/www/html
@@ -31,7 +28,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: production
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
 
     steps:
       - name: Check deploy secrets
@@ -62,7 +59,7 @@ jobs:
       - uses: actions/checkout@v5
         if: steps.config.outputs.ready == 'true'
         with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Deploy to production
         if: steps.config.outputs.ready == 'true'
@@ -99,7 +96,7 @@ jobs:
           $SSH "${DEPLOY_USER}@${DEPLOY_HOST}" \
             "docker exec karl-nginx-1 nginx -s reload 2>/dev/null || true"
 
-          curl --fail --silent --show-error --retry 3 --retry-delay 2 https://karlhill.com/ > /dev/null
+          curl --fail --silent --show-error --retry 2 --retry-delay 1 --max-time 8 https://karlhill.com/ > /dev/null
 
       - name: Fail when deploy secrets are missing
         if: steps.config.outputs.missing != ''

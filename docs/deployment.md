@@ -1,6 +1,6 @@
 # Deployment and monitoring
 
-Pushes to `main` or `master` run only PHP 8.5 and shell syntax checks before deployment, with a three-minute timeout and no dependency installs, asset build, or browser setup. The full CI suite (tests, build, Pint, bundle budget, a11y) runs only when CI is manually dispatched from Actions; it does not trigger deployment. Pull requests do not run CI automatically.
+A push to `main` or `master` starts production deploy immediately. It does not wait for CI. The full CI suite still runs on that push and on pull requests, in parallel, and a pull request does not deploy. The remote script reuses installed PHP and JS dependencies when `composer.lock` and `package-lock.json` are unchanged, and it keeps existing OG and WebP files when their inputs are unchanged. A lockfile change still installs before the site reopens.
 
 When you change the HTML shell, offline fallback, or the precache list in
 `public/sw.js`, bump the `CACHE` version string (e.g. `karlhill-offline-v4` →
@@ -15,7 +15,7 @@ When you change the HTML shell, offline fallback, or the precache list in
 | `DEPLOY_SSH_KEY` | private SSH key with access to the server |
 | `DEPLOY_CONTAINER` | `karl-karlhill-1` (optional) |
 
-With those set, successful push-triggered syntax checks on `main` or `master` deploy automatically. Deployment checks out the exact SHA checked by that run, not the latest branch tip. You can also dispatch Deploy manually from the Actions tab, bypassing CI. Asset compilation and dependency installation still happen in the existing remote deployment script.
+With those set, a push to `main` or `master` deploys that commit. You can also dispatch Deploy manually from the Actions tab. Asset compilation still runs in the remote script. Dependency installation runs only when the lockfile changed or the install is missing.
 
 Deployments are serialized and enable Laravel's pre-rendered maintenance page **before** transferring files. Visitors receive a deliberate HTTP 503 with a 60-second retry hint while dependencies, assets, and caches change, instead of intermittent HTTP 500s. Local bootstrap cache files are excluded from the transfer. The remote script also enables maintenance for standalone use and runs `artisan up` only after all build, optimization, and permission steps succeed. The workflow checks the public homepage after reopening.
 

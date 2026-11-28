@@ -22,4 +22,4 @@ Two skills are workflows, read only when the task matches:
 - [Frontend review](../.ai/skills/frontend-review/SKILL.md) — rendered type, spacing, and layout
 - [Code review](../.ai/skills/code-review/SKILL.md) — diff, disclosure, and tests
 
-Laravel Boost is not a dependency. The `.ai/rules` and `.ai/skills` paths match Boost’s conventions so a later install can sit beside them. Human review still decides what merges and what deploys. A push to `main` runs syntax CI and then the Deploy workflow.
+Laravel Boost is not a dependency. The `.ai/rules` and `.ai/skills` paths match Boost’s conventions so a later install can sit beside them. Human review still decides what merges and what deploys. A push to `main` starts the Deploy workflow immediately. CI runs in parallel and does not hold the deploy.

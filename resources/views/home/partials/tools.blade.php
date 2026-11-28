@@ -5,9 +5,11 @@
             <h2>Developer tools</h2>
         </div>
         <p>Three focused tools. Public source, tests, and documentation are the evidence. No adoption or download claim.</p>
-        <a href="{{ \App\Support\ProjectCatalog::cardUrl($toolingProject) }}" class="portfolio-text-link">
-            Tooling case study <span aria-hidden="true">→</span>
-        </a>
+        @if(is_array($toolingProject))
+            <a href="{{ \App\Support\ProjectCatalog::cardUrl($toolingProject) }}" class="portfolio-text-link">
+                Tooling case study <span aria-hidden="true">→</span>
+            </a>
+        @endif
     </header>
 
     <ul class="tools-collection__list" aria-label="Featured repositories">
