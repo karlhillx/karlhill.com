@@ -24,7 +24,7 @@ mkdir -p storage/framework
 
 if stamp_matches storage/framework/deploy-composer.sha composer.lock && [ -f vendor/autoload.php ]; then
   echo "→ PHP dependencies unchanged"
-  composer dump-autoload -o --no-dev --no-interaction
+  composer dump-autoload -o --no-dev --no-interaction --no-scripts
 else
   echo "→ Installing PHP dependencies"
   composer install --no-dev --optimize-autoloader --no-interaction
