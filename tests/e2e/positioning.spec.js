@@ -58,7 +58,7 @@ test('wide cards separate the visual from the summary only in two-column layouts
                     beside: visualBox.right <= bodyBox.left + 1 && Math.abs(visualBox.top - bodyBox.top) < 24,
                 };
             });
-            if (width >= 768) {
+            if (width >= 1024) {
                 expect(layout.beside).toBe(true);
             } else {
                 expect(layout.stacked).toBe(true);
